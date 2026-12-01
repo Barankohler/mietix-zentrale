@@ -30,7 +30,9 @@ main{max-width:680px;margin:0 auto;padding:14px 16px 90px}
 .tempo i.rot{background:var(--rot)}
 /* Monate */
 .monate{display:flex;align-items:flex-end;gap:10px;height:190px;margin-top:6px}
-.mo{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.mo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+/* Schmale Handys (01.12.2026, Test 320 Punkte: ab dem siebten Monat ragten die Beträge über den Rand): die letzten 6 Monate, Beträge etwas kleiner */
+@media(max-width:420px){.monate{gap:6px}.monate .mo:nth-last-child(n+7){display:none}.mo .p{font-size:10.5px;white-space:nowrap}}
 .mo .bs{display:flex;align-items:flex-end;gap:3px;height:150px;width:100%;justify-content:center}
 .mo .b{width:42%;border-radius:6px 6px 2px 2px;background:var(--gruen);position:relative;min-height:2px}
 .mo .b.r{background:#C9C9CE}
@@ -721,6 +723,7 @@ html.nxNeu.zhNeu #inhalt .mo .b.r{background:var(--rg-t3)}
 html.nxNeu.zhNeu #inhalt .mo .t{font-size:12px;font-weight:400;color:var(--rg-t2)}
 html.nxNeu.zhNeu #inhalt .mo.jetzt .t{color:var(--rg-text);font-weight:500}
 html.nxNeu.zhNeu #inhalt .mo .p{font-size:12px;font-weight:500}
+@media(max-width:420px){html.nxNeu.zhNeu #inhalt .mo .p{font-size:10.5px;white-space:nowrap}}   /* schmale Handys (01.12.2026), siehe build_html.py */
 html.nxNeu.zhNeu #inhalt .legende{font-size:12px;font-weight:400;color:var(--rg-t2);flex-wrap:wrap;row-gap:4px}
 html.nxNeu.zhNeu #inhalt .legende span::before{background:var(--rg-gruen)}
 html.nxNeu.zhNeu #inhalt .legende span.r::before{background:var(--rg-t3)}
