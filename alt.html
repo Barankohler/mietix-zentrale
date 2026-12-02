@@ -552,7 +552,7 @@ function posten(v){const l=[],z=v.zahlung||{},e=v.endabrechnung||{},kr=v.kaution
       ab(w==="kaution"?(re.art==="Kaution"?l.filter(p=>p.t==="Mietpreis Rest"&&p.am):[]):w==="end"?l.filter(p=>p.t==="Nachzahlung Rückgabe"&&p.am):w==="verl"?spaet(l.filter(p=>p.art==="verl"&&p.am)):spaet(l.filter(p=>p.am&&(p.t==="Mietpreis Rest"||p.art==="verl"))),b)});
     for(let i=l.length-1;i>=0;i--)if(l[i].b<=0&&l[i].t!=="Anzahlung")l.splice(i,1);
     tz.forEach(t=>l.push({art:"miete",t:"Teilzahlung",b:Math.round(+t.betrag||0),am:istTag(t.am)?t.am:""}))}}
-  if((kr.verrechnet||kr.teil)&&ein>0){const am=[kr.am,(v.rueck||{}).datum,v.bisD].find(istTag)||"";l.push({art:"kaution",t:"Kaution einbehalten",b:ein,am})}
+  if((kr.verrechnet||kr.teil)&&ein>0){const am=[kr.abgerechnet,kr.am,(v.rueck||{}).datum,v.bisD].find(istTag)||"";l.push({art:"kaution",t:"Kaution einbehalten",b:ein,am})}   // Prüfer G3 (02.12.2026): Monat der Abrechnung, nicht der Auszahlung
   return v.status==="storniert"?l.filter(p=>p.am):l}   // Kleinlücke S3 (02.12.2026): storniert ist nichts mehr offen, bezahltes Geld (z. B. behaltene Anzahlung) zählt weiter
 /* Anzahlung einer Buchung ohne Mietvertrag (09.11.2026): zählt auch nach einem Storno, wenn sie behalten wurde. Zurückgezahltes steht als Minus mit Datum (leer: noch nicht).
    Ohne Storno-Eintrag (alte Absagen) zählt eine abgesagte Buchung wie bisher nicht. Auf eine neue Buchung übertragen zählt sie dort, hier nicht mehr. */
