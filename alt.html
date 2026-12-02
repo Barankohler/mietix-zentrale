@@ -1102,7 +1102,8 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
   const teilAktiv=(x,t)=>{const w=t&&t.verrechnet;if(!w)return true;const r=(x.zahlung||{}).rest||{},e=x.endabrechnung||{};
     if(w==="verl")return(x.verlaengerungen||[]).some(y=>!y.bezahlt||(y.gezahlt!=null&&(+y.aufpreis||0)-y.gezahlt>0));if(w==="kaution")return!x.kautionRueck;if(w==="end")return!(e.bezahlt&&e.bezahlt.am);return!r.am};
   const teilSum=x=>Math.round((x.teilzahlungen||[]).filter(t=>t&&teilAktiv(x,t)).reduce((q,t)=>q+(+t.betrag||0),0));
-  const offenRoh=x=>(!((x.zahlung||{}).rest||{}).am?zahl(((x.zahlung||{}).rest||{}).betrag):0)+verlOffen(x);
+  const anzOffen=x=>{const a=(x.zahlung||{}).anz||{};return !/^\d{4}-\d\d-\d\d$/.test(String(a.am||""))?Math.max(0,Math.round(zahl(a.betrag)||0)):0};   // Prüfer G5 (02.12.2026): nie bezahlte Anzahlung ist offen, wie in der Mappe
+    const offenRoh=x=>(!((x.zahlung||{}).rest||{}).am?zahl(((x.zahlung||{}).rest||{}).betrag):0)+verlOffen(x)+anzOffen(x);
   const kautTeilDeckt=x=>{const kr=x.kautionRueck||{};if(!kr.teil)return 0;const e=x.endabrechnung||{},eS=e.summe>0&&!e.bezahlt?Math.round(+e.summe||0):0;return Math.max(0,Math.round(+kr.einbehalt||0)-eS)};
   const offenB=x=>Math.max(0,offenRoh(x)-teilSum(x)-kautTeilDeckt(x));   // Miete und Verlängerung, wie offenBetrag in der Mappe
   // Alles, was noch offen ist (Miete, Verlängerung, Endabrechnung, minus Einbehalt und Teilzahlungen): „Noch offen“ der Mappe (nachzahlung(v,undefined,true).summe)
@@ -1110,9 +1111,9 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
     if(!ea&&(x.kostenVorab||[]).length)ea={summe:x.kostenVorab.reduce((q,k)=>q+rd(k&&k.betrag),0)};
     const bz=ea&&ea.bezahlt,eTeil=!!bz&&bz.betrag!=null,eS=ea&&!bz?rd(ea.summe):eTeil?Math.max(0,rd(ea.summe)-rd(bz.betrag)):0,einb=kr.verrechnet?0:rd(kr.einbehalt),teilK=!!kr.teil&&einb>0;
     const ende=teilK&&eS>0&&!eTeil?eS:eTeil&&eS>einb?eS-einb:eS>einb?eS:0,uebrig=teilK&&ende?einb:kr.teil?Math.max(0,einb-eS):0;
-    const roh=(!r.am?rd(zahl(r.betrag)):0)+rd(verlOffen(x))+ende-uebrig;return Math.max(0,roh-Math.min(Math.max(0,roh),teilSum(x)))};
+    const roh=anzOffen(x)+(!r.am?rd(zahl(r.betrag)):0)+rd(verlOffen(x))+ende-uebrig;return Math.max(0,roh-Math.min(Math.max(0,roh),teilSum(x)))};
   // Was davon zur Endabrechnung gehört: das Ganze minus Miete und Verlängerung (gerundet wie in der Mappe), so steht nichts doppelt
-  const endTeil=x=>{const r=(x.zahlung||{}).rest||{},miete=Math.max(0,(!r.am?Math.round(zahl(r.betrag)):0)+Math.round(verlOffen(x))-teilSum(x)-kautTeilDeckt(x));return Math.max(0,nachOffen(x)-miete)};
+  const endTeil=x=>{const r=(x.zahlung||{}).rest||{},miete=Math.max(0,anzOffen(x)+(!r.am?Math.round(zahl(r.betrag)):0)+Math.round(verlOffen(x))-teilSum(x)-kautTeilDeckt(x));return Math.max(0,nachOffen(x)-miete)};
   const teilVerrechnen=(x,wie)=>(x.teilzahlungen||[]).forEach(t=>{if(t&&(!t.verrechnet||teilAktiv(x,t)))t.verrechnet=wie||"rest"});   // wie in der Mappe
   const endRest=x=>{const e=x.endabrechnung;if(!e)return (x.kostenVorab||[]).reduce((s,k)=>s+Math.round(+k.betrag||0),0);const bz=e.bezahlt;return !bz?(+e.summe||0):bz.betrag!=null?Math.max(0,(+e.summe||0)-(+bz.betrag||0)):0};
   if(window.navigator.standalone)document.getElementById("homeTipp").style.display="none";
@@ -1569,7 +1570,9 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
             x.endabrechnung=Object.assign({},e,{bezahlt:{art:c.dataset.za,am:hi}});if(!offenRoh(x))teilVerrechnen(x,"end")});   // Fehlerliste F2, 24.11.2026: Teilzahlungen gelten wie in der Mappe als verrechnet, sonst zählen sie in Geld und Monat doppelt
           OFFEN_AKT="";hinweis("✓ "+v.name+": Endabrechnung bezahlt");zeichne()})}
       else if(z.dataset.akt==="bezahlt"){w.innerHTML="<b>Wie bezahlt?</b>"+ZA.map(([a,t])=>'<span data-za="'+a+'">'+t+"</span>").join("");
-        w.querySelectorAll("[data-za]").forEach(c=>c.onclick=()=>{vAendern(nr,x=>{const zz=x.zahlung=x.zahlung||{},r=zz.rest=zz.rest||{};r.art=c.dataset.za;r.am=hi;let s=0;
+        w.querySelectorAll("[data-za]").forEach(c=>c.onclick=()=>{vAendern(nr,x=>{const zz=x.zahlung=x.zahlung||{},r=zz.rest=zz.rest||{};
+            {const ab=r.am?0:anzOffen(x);if(ab){r.betrag=((zahl(r.betrag)||0)+ab).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});zz.anz=Object.assign({},zz.anz,{betrag:"",inRest:ab});(x.verlauf=x.verlauf||[]).push({am:new Date().toISOString(),was:"Anzahlung "+ab+" € war nicht bezahlt, jetzt im Rest"})}}   /* G5: offene Anzahlung kommt mit dem Rest */
+            r.art=c.dataset.za;r.am=hi;let s=0;
           (x.verlaengerungen||[]).forEach(y=>{const d=y.gezahlt!=null?(+y.aufpreis||0)-y.gezahlt:0;if(!y.bezahlt){y.bezahlt=true;y.bezahltAm=hi;if(!y.imRest)s+=+y.aufpreis||0}else if(d>0){s+=d;delete y.gezahlt;y.bezahltAm=hi}});if(s)r.betrag=(zahl(r.betrag)+s).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})});
           OFFEN_AKT="";hinweis("✓ "+v.name+": als bezahlt eingetragen");zeichne()})}
       else{const fest=v.kautionRueck,kb=fest?fest.betrag:zahl(((v.zahlung||{}).kaut||{}).betrag);w.innerHTML="<b>Kaution "+EUR(kb)+" an "+esc(v.name)+"</b>"+(fest?'<span class="gr" data-k="voll">Zurückgezahlt</span>':'<span class="gr" data-k="voll">Komplett zurück</span><a href="'+B+'mietix-vertrag/?zeige=heute">Mit Einbehalt …</a>');
