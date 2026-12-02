@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><script>/* mxAdresse: Kundendaten hinter # statt ? (stil/adresse.py, 18.11.2026) */(function(){try{var K=["kunde","name","tel","knr"];window.mxAdr=function(u){try{u=String(u);var i=u.indexOf("?");if(i<0)return u;var j=u.indexOf("#",i),b=u.slice(0,i),qs=j<0?u.slice(i+1):u.slice(i+1,j),hs=j<0?"":u.slice(j+1);var q=new URLSearchParams(qs),r=new URLSearchParams(hs),n=0;K.forEach(function(k){if(q.has(k)){r.set(k,q.get(k));q.delete(k);n++}});if(!n)return u;var s=q.toString();return b+(s?"?"+s:"")+"#"+r.toString()}catch(e){return String(u)}};["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var t=e.viewTransition;if(t)["ready","finished","updateCallbackDone"].forEach(function(p){try{t[p].catch(function(){})}catch(x){}})})});addEventListener("hashchange",function(){if(/(^#|&)(kunde|name|tel|knr)=/.test(location.hash))location.reload()});var h=location.hash;if(!h||h.length<3||h.indexOf("=")<0)return;var r=new URLSearchParams(h.slice(1)),da=K.filter(function(k){return r.has(k)});if(!da.length)return;var q=new URLSearchParams(location.search);da.forEach(function(k){q.set(k,r.get(k));r.delete(k)});var rest=r.toString(),s=q.toString();window.mxAdresse=da.slice();history.replaceState(history.state,"",location.pathname+(s?"?"+s:"")+(rest?"#"+rest:""));var weg=function(){try{var q2=new URLSearchParams(location.search),n=0;da.forEach(function(k){if(q2.has(k)){q2.delete(k);n++}});if(!n)return;var s2=q2.toString();history.replaceState(history.state,"",location.pathname+(s2?"?"+s2:"")+location.hash)}catch(e){}};addEventListener("load",function(){setTimeout(weg,3000)});addEventListener("pagehide",weg)}catch(e){}})();</script><meta name="robots" content="noindex"><link rel="preload" href="https://barankohler.github.io/mietix-zentrale/schrift/Inter.var.woff2" as="font" type="font/woff2" crossorigin><script>/* Neu geladen oder neu aufgerufen? stil/fenster.py (11.11.2026) */(function(){if(window.mxWieder!==undefined)return;var t="";try{t=((performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{}).type||""}catch(e){}window.mxWieder=/^(reload|back_forward)$/.test(t);window.mxAltSchritte=0;try{var s=history.state;if(!window.mxWieder&&s&&typeof s==="object"&&!s.mxS&&!s.mxE){var n=+s.mxI||0;if(n>0||Object.keys(s).some(function(k){return k!=="mxI"})){history.replaceState({mxI:n},"");window.mxAltSchritte=n}}}catch(e){}addEventListener("popstate",function(e){if(window.mxLeise&&window.mxLeise())e.stopImmediatePropagation()},true)})();</script>
+<html lang="de"><head><script>/* mxAdresse: Kundendaten hinter # statt ? (stil/adresse.py, 18.11.2026) */(function(){try{var K=["kunde","name","tel","knr"];window.mxAdr=function(u){try{u=String(u);var i=u.indexOf("?");if(i<0)return u;var j=u.indexOf("#",i),b=u.slice(0,i),qs=j<0?u.slice(i+1):u.slice(i+1,j),hs=j<0?"":u.slice(j+1);var q=new URLSearchParams(qs),r=new URLSearchParams(hs),n=0;K.forEach(function(k){if(q.has(k)){r.set(k,q.get(k));q.delete(k);n++}});if(!n)return u;var s=q.toString();return b+(s?"?"+s:"")+"#"+r.toString()}catch(e){return String(u)}};["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var t=e.viewTransition;if(t)["ready","finished","updateCallbackDone"].forEach(function(p){try{t[p].catch(function(){})}catch(x){}})})});addEventListener("hashchange",function(){if(/(^#|&)(kunde|name|tel|knr)=/.test(location.hash))location.reload()});var h=location.hash;if(!h||h.length<3||h.indexOf("=")<0)return;var r=new URLSearchParams(h.slice(1)),da=K.filter(function(k){return r.has(k)});if(!da.length)return;var q=new URLSearchParams(location.search);da.forEach(function(k){q.set(k,r.get(k));r.delete(k)});var rest=r.toString(),s=q.toString();window.mxAdresse=da.slice();history.replaceState(history.state,"",location.pathname+(s?"?"+s:"")+(rest?"#"+rest:""));var weg=function(){try{var q2=new URLSearchParams(location.search),n=0;da.forEach(function(k){if(q2.has(k)){q2.delete(k);n++}});if(!n)return;var s2=q2.toString();history.replaceState(history.state,"",location.pathname+(s2?"?"+s2:"")+location.hash)}catch(e){}};addEventListener("load",function(){setTimeout(weg,3000)});addEventListener("pagehide",weg)}catch(e){}})();</script><meta name="robots" content="noindex"><link rel="preload" href="https://barankohler.github.io/mietix-zentrale/schrift/Inter.var.woff2" as="font" type="font/woff2" crossorigin><script>/* Autonamen nach außen, stil/autonamen.py (02.12.2026) */try{(function(){if(window.mxAutoName)return;var N=function(s,papier){if(s==null)return s;s=String(s);return s.replace(/BMW M ?850 ?i\b/g,papier?"BMW 840i":"BMW 8er").replace(/Audi R8 [Pp]erformance(?! Coup)/g,"Audi R8 Performance Coupé")};window.mxAutoName=N;var wa=function(u){try{if(typeof u!=="string"||!/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(u))return u;var i=u.indexOf("text=");if(i<0)return u;var j=u.indexOf("&",i),t=u.slice(i+5,j<0?u.length:j),d=decodeURIComponent(t),n=N(d);return n===d?u:u.slice(0,i+5)+encodeURIComponent(n)+(j<0?"":u.slice(j))}catch(e){return u}};window.mxAutoWa=wa;var o=window.open;window.open=function(u){var a=[].slice.call(arguments);a[0]=wa(u);return o.apply(this,a)};document.addEventListener("click",function(e){try{var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href"),n=wa(h);if(n!==h)a.setAttribute("href",n)}catch(x){}},true);try{var c=navigator.clipboard;if(c&&c.writeText){var w=c.writeText.bind(c);c.writeText=function(t){return w(N(t))}}}catch(e){}})()}catch(e){}</script><script>/* Neu geladen oder neu aufgerufen? stil/fenster.py (11.11.2026) */(function(){if(window.mxWieder!==undefined)return;var t="";try{t=((performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{}).type||""}catch(e){}window.mxWieder=/^(reload|back_forward)$/.test(t);window.mxAltSchritte=0;try{var s=history.state;if(!window.mxWieder&&s&&typeof s==="object"&&!s.mxS&&!s.mxE){var n=+s.mxI||0;if(n>0||Object.keys(s).some(function(k){return k!=="mxI"})){history.replaceState({mxI:n},"");window.mxAltSchritte=n}}}catch(e){}addEventListener("popstate",function(e){if(window.mxLeise&&window.mxLeise())e.stopImmediatePropagation()},true)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@ function posten(v){const l=[],z=v.zahlung||{},e=v.endabrechnung||{},kr=v.kaution
     for(let i=l.length-1;i>=0;i--)if(l[i].b<=0&&l[i].t!=="Anzahlung")l.splice(i,1);
     tz.forEach(t=>l.push({art:"miete",t:"Teilzahlung",b:Math.round(+t.betrag||0),am:istTag(t.am)?t.am:""}))}}
   if((kr.verrechnet||kr.teil)&&ein>0){const am=[kr.am,(v.rueck||{}).datum,v.bisD].find(istTag)||"";l.push({art:"kaution",t:"Kaution einbehalten",b:ein,am})}
-  return l}
+  return v.status==="storniert"?l.filter(p=>p.am):l}   // Kleinlücke S3 (02.12.2026): storniert ist nichts mehr offen, bezahltes Geld (z. B. behaltene Anzahlung) zählt weiter
 /* Anzahlung einer Buchung ohne Mietvertrag (09.11.2026): zählt auch nach einem Storno, wenn sie behalten wurde. Zurückgezahltes steht als Minus mit Datum (leer: noch nicht).
    Ohne Storno-Eintrag (alte Absagen) zählt eine abgesagte Buchung wie bisher nicht. Auf eine neue Buchung übertragen zählt sie dort, hier nicht mehr. */
 const VC={raw:null,l:[]};
@@ -713,9 +713,12 @@ function speichern(){if(!pruefe())return;const w=id=>$(id)?Math.round(zahl($(id)
   const art=id=>$(id)?$(id).value:undefined;
   setz("anz",w("eAnz"),t("eAnzAm"),art("eAnzArt"));
   // Verlängerungen zuerst, dann der Rest: im Mietvertrag steckt die Verlängerung im Rest
-  let preisPlus=0;(v.verlaengerungen||[]).forEach((y,i)=>{if(!$("eV"+i))return;const neu=w("eV"+i),alt=+y.aufpreis||0;if(neu!==alt){preisPlus+=neu-alt;y.aufpreis=neu}
+  // K7 neu (02.12.2026, Prüfer): ist die Kaution schon abgerechnet, ändert sich der Preis einer Verlängerung nur in der Buchungs-Mappe („Verlängerungen ändern“),
+  // dort rechnet die Abrechnung mit der Kaution mit. Hier bliebe sonst ein höherer Rest als bezahlt stehen, obwohl das Geld nie kam.
+  let preisPlus=0,kautGesperrt=0;(v.verlaengerungen||[]).forEach((y,i)=>{if(!$("eV"+i))return;const neu=w("eV"+i),alt=+y.aufpreis||0;if(neu!==alt){if(v.kautionRueck){kautGesperrt++}else{preisPlus+=neu-alt;y.aufpreis=neu}}
     if(!y.imRest){const am=t("eVAm"+i),war=y.bezahlt?(istTag(y.bezahltAm)?y.bezahltAm:istTag(y.am)?y.am:""):"";if(am!==war){if(am){y.bezahlt=true;y.bezahltAm=am}else{y.bezahlt=false;delete y.bezahltAm}}}});
   if(preisPlus){v.preis1=wie(n0(v.preis1)+preisPlus);v.gesamt=wie(n0(v.preis1)+n0(v.preis2)+n0(v.paketPreis))}   // Mietpreis im Mietvertrag zieht mit, wie beim Verlängern
+  if(kautGesperrt&&window.mxFehler)setTimeout(()=>mxFehler("Verlängerungspreis hier nicht geändert: Die Kaution ist schon abgerechnet. Den Preis bitte in der Buchungs-Mappe unter „Verlängerungen ändern“ ändern, dort rechnet die Abrechnung mit der Kaution mit.",9000),300);
   {const r=Math.round(n0((z.rest||{}).betrag)),vr=verlInRest(v),feldRest=w("eRest"),soll=feldRest===Math.max(0,Math.round(r-vrAlt))?Math.max(0,Math.round(r+vr-vrAlt)):feldRest+vr;   // Rest ohne Verlängerung unverändert: Rest wächst nur um die geänderte Verlängerung
     const warAm=istTag((z.rest||{}).am);setz("rest",soll,t("eRestAm"),art("eRestArt"));
     // Rest jetzt bezahlt: offene Teilzahlungen sind darin enthalten, wie bei „Bezahlt“ in der Mappe (teilVerrechnen), sonst zählen sie doppelt
@@ -727,7 +730,12 @@ function speichern(){if(!pruefe())return;const w=id=>$(id)?Math.round(zahl($(id)
     const kEin=kr.verrechnet||kr.teil,warEin=kEin?Math.round(+kr.einbehalt||0):0,warZur=kr.betrag!=null?Math.round(+kr.betrag||0):0,warAm=istTag(kr.am)?kr.am:"",warGrund=kEin?String(kr.grund||""):"";
     if(ein!==warEin||zur!==warZur||zurAm!==warAm||grund!==warGrund){const k=v.kautionRueck=Object.assign({},kr);
       if(zur!==warZur)k.betrag=zur;if(zurAm!==warAm)k.am=zurAm;if(grund!==warGrund)k.grund=grund;
-      if(ein!==warEin){k.einbehalt=ein;if(ein){if(!k.teil)k.verrechnet=true}else if(!k.posten||!k.posten.length)delete k.verrechnet}}}
+      if(ein!==warEin){k.einbehalt=ein;if(ein){if(!k.teil)k.verrechnet=true}else if(!k.posten||!k.posten.length)delete k.verrechnet}
+      // W10 (02.12.2026): Kaution = Einbehalt + Zurück (+ mit der Miete verrechnet). Nur eines geändert: das andere rechnet sich mit. Beides von Hand und es passt nicht: roter Hinweis.
+      {const kau=Math.round(+kr.kaution||n0(((v.zahlung||{}).kaut||{}).betrag)||0),mi=Math.round(+k.miete||0);
+        if(kau>0&&(k.verrechnet||k.teil)){if(ein!==warEin&&zur===warZur){k.betrag=Math.max(0,kau-ein-mi);k.gesamt=ein+mi}
+          else if(zur!==warZur&&ein===warEin&&k.verrechnet){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
+          else if(ein!==warEin&&zur!==warZur&&ein+zur+mi!==kau&&window.mxFehler)setTimeout(()=>mxFehler("Kaution "+kau+" € passt nicht: Einbehalt "+ein+" € und Zurück "+zur+" €"+(mi?" und mit der Miete verrechnet "+mi+" €":"")+" ergeben "+(ein+zur+mi)+" €. Bitte prüfen.",9000),300)}}}}
   if(JSON.stringify(v)===vorher){window.mxZu();return}   // nichts geändert
   const m=ichMail();if(m)v.geaendert={wer:m,am:jetzt};
   (v.verlauf=v.verlauf||[]).push({am:jetzt,was:"Zahlungen auf der Seite "+VON+" geändert"});
@@ -958,7 +966,7 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
   function meld(t){let m=document.getElementById("nkMeld");if(!m){m=document.createElement("div");m.id="nkMeld";m.setAttribute("role","status");document.body.appendChild(m)}
     m.textContent=t;m.classList.add("an");clearTimeout(meld.z);meld.z=setTimeout(()=>m.classList.remove("an"),1800)}
   window.nkMeldung=meld;
-  window.nkKopieren=async function(text){text=nkOhneGruss(text);let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  window.nkKopieren=async function(text){text=nkOhneGruss(text);if(window.mxAutoName)text=mxAutoName(text);let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
     if(!ok){try{const a=document.createElement("textarea");a.value=text;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}catch(e){}}
     meld(ok?"✓ Kopiert":"Kopieren ging nicht, bitte Text lange antippen");return ok};
   // beide Knöpfe in el verbinden; textFn liefert den Text erst beim Tippen, nachher(art) z. B. zum Merken „gesendet“
@@ -1552,7 +1560,8 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
       OFFEN_AKT=z.dataset.nr+"|"+z.dataset.akt;
       const w=document.createElement("div");w.className="wahl";const nr=z.dataset.nr,v=lies("mietixVorgaenge",[]).find(x=>x.nr===nr);if(!v)return;
       if(z.dataset.akt==="endbezahlt"){w.innerHTML="<b>Endabrechnung, wie bezahlt?</b>"+ZA.map(([a,t])=>'<span data-za="'+a+'">'+t+"</span>").join("");
-        w.querySelectorAll("[data-za]").forEach(c=>c.onclick=()=>{vAendern(nr,x=>{x.endabrechnung=Object.assign({},x.endabrechnung||{},{bezahlt:{art:c.dataset.za,am:hi}});if(!offenRoh(x))teilVerrechnen(x,"end")});   // Fehlerliste F2, 24.11.2026: Teilzahlungen gelten wie in der Mappe als verrechnet, sonst zählen sie in Geld und Monat doppelt
+        w.querySelectorAll("[data-za]").forEach(c=>c.onclick=()=>{vAendern(nr,x=>{const e=x.endabrechnung||{},bz=e.bezahlt;
+            x.endabrechnung=Object.assign({},e,{bezahlt:{art:c.dataset.za,am:hi}});if(!offenRoh(x))teilVerrechnen(x,"end")});   // Fehlerliste F2, 24.11.2026: Teilzahlungen gelten wie in der Mappe als verrechnet, sonst zählen sie in Geld und Monat doppelt
           OFFEN_AKT="";hinweis("✓ "+v.name+": Endabrechnung bezahlt");zeichne()})}
       else if(z.dataset.akt==="bezahlt"){w.innerHTML="<b>Wie bezahlt?</b>"+ZA.map(([a,t])=>'<span data-za="'+a+'">'+t+"</span>").join("");
         w.querySelectorAll("[data-za]").forEach(c=>c.onclick=()=>{vAendern(nr,x=>{const zz=x.zahlung=x.zahlung||{},r=zz.rest=zz.rest||{};r.art=c.dataset.za;r.am=hi;let s=0;
@@ -2675,7 +2684,8 @@ zeigen();abgleichen();auslagernBald();
   const kurz=d=>WT[new Date(d+"T12:00").getDay()]+" "+d.slice(8,10)+"."+d.slice(5,7)+".";
   const uhr=u=>u?(/:00$/.test(u)?String(+u.slice(0,2)):u)+" Uhr":"";
   const nG=t=>String(t||"").toLowerCase().replace(/\s+/g,"");
-  let AUTOS=[];   // [n, anzeige] aus der Preisliste, Namen wie im Kalender (Sperren nutzen n)
+  let AUTOS=[];   // [n, anzeige] aus der Preisliste. Seit 02.12.2026 (Prüfer-Fund K2) speichern Termine und ihre Sperren den Anzeigenamen wie Kalender,
+  // Buchungen und Angebot; vorher übersahen die bei Golf GTI, Golf Diesel, GLC 63 und C 63 die Werkstatt-Sperre. Alte Termine mit n werden beim Speichern umgestellt.
   fetch("https://barankohler.github.io/mietix-preise/preise.json").then(r=>r.json()).then(j=>{AUTOS=(j&&j.cars||[]).map(c=>[c.n,c.anzeige||c.n]);autosFuellen();zeichne()}).catch(()=>{});
   const alle=()=>{const s=lies("mietixStand",{})||{},t=s.termine;return t&&typeof t==="object"&&!Array.isArray(t)?t:{}};
   // Entwurf „Neuer Termin“ (10.11.2026, Prüfung: Titel, Ort und Notiz ohne Datum gingen verloren). Weg, sobald der Termin gespeichert ist.
@@ -2703,11 +2713,11 @@ zeigen();abgleichen();auslagernBald();
   // Gespeichert oder nicht: der Grund steht rot da. Woanders gelöscht: Fenster zu, roter Hinweis
   function nichtGespeichert(){if(TM_GRUND==="weg"){T0=null;window.mxZu();zeichne();const m="Nicht gespeichert: Der Termin wurde in einem anderen Fenster gelöscht. Er liegt unter „Gelöscht“ und lässt sich dort wiederherstellen.";if(window.mxFehler)mxFehler(m,7000);else alert(m);return}
     if(TM_GRUND)$("tmFehler").textContent=TM_GRUND}
-  const autoAnz=n=>{const a=AUTOS.find(x=>x[0]===n);return a?a[1]:n||""};
+  const autoAnz=n=>{const a=AUTOS.find(x=>x[0]===n||x[1]===n);return a?a[1]:n||""};
   // Sperre im Kalender: ganze Tage, der Tag nach dem Ende ist wieder frei (Regel wie im Kalender)
   function sperreAbgleichen(t){const sid="termin-"+t.id,l=lies("mietixSperren",[]),alt=l.find(x=>x.id===sid);
     // Fehlerliste F30, 24.11.2026: abgehakt heißt fertig, die Sperre fällt weg (das Auto ist wieder buchbar); „Wieder offen“ setzt sie wieder
-    const soll=t.fuer==="fahrzeug"&&t.sperren&&t.auto&&t.vonD&&!t._weg&&!t.erledigt&&(!t.bisD||t.bisD>=t.vonD)?{id:sid,auto:t.auto,von:t.vonD,bis:plus(t.bisD||t.vonD,1),grund:"Termin: "+(t.titel||"")}:null;
+    const soll=t.fuer==="fahrzeug"&&t.sperren&&t.auto&&t.vonD&&!t._weg&&!t.erledigt&&(!t.bisD||t.bisD>=t.vonD)?{id:sid,auto:autoAnz(t.auto),von:t.vonD,bis:plus(t.bisD||t.vonD,1),grund:"Termin: "+(t.titel||"")}:null;
     if(!soll&&!alt)return;if(soll&&alt&&alt.auto===soll.auto&&alt.von===soll.von&&alt.bis===soll.bis&&alt.grund===soll.grund&&!alt._weg)return;
     const neu=l.filter(x=>x.id!==sid);if(soll)neu.push(soll);schreib("mietixSperren",neu)}
   // Belegt in der Zeit? Mietverträge und gebuchte Anfragen (Anfragen und Angebote belegen nie)
@@ -2760,8 +2770,8 @@ zeigen();abgleichen();auslagernBald();
     if(window.mxRueckBar)mxRueckBar(txt,()=>{const y=Object.assign({},alle()[id]||x,{_weg:true});speichern(y);zeichne()},8000);else if(window.nkMeldung)nkMeldung(txt)}
   // ---------- Fenster ----------
   let T=null,NEU=false,T0=null;   // T0: Stand beim Öffnen (nur Geändertes wird geschrieben, 11.11.2026)
-  function autosFuellen(){const s=$("tmAuto"),w=s.value;s.innerHTML='<option value="">Fahrzeug wählen</option>'+AUTOS.map(a=>'<option value="'+esc(a[0])+'">'+esc(a[1])+'</option>').join("");
-    if(T&&T.auto&&!AUTOS.some(a=>a[0]===T.auto))s.insertAdjacentHTML("beforeend",'<option value="'+esc(T.auto)+'">'+esc(T.auto)+'</option>');s.value=T&&T.auto||w||""}
+  function autosFuellen(){const s=$("tmAuto"),w=s.value;s.innerHTML='<option value="">Fahrzeug wählen</option>'+AUTOS.map(a=>'<option value="'+esc(a[1])+'">'+esc(a[1])+'</option>').join("");
+    if(T&&T.auto&&!AUTOS.some(a=>a[0]===T.auto||a[1]===T.auto))s.insertAdjacentHTML("beforeend",'<option value="'+esc(T.auto)+'">'+esc(T.auto)+'</option>');s.value=T&&T.auto?autoAnz(T.auto):w||""}
   function felderZeigen(){$("tmKopf").textContent=NEU?"Neuer Termin":"Termin";$("tmTitel").value=T.titel||"";$("tmVonD").value=T.vonD||"";$("tmVonU").value=T.vonU||"";$("tmBisD").value=T.bisD||"";$("tmBisU").value=T.bisU||"";
     $("tmWo").value=T.wo||"";$("tmTel").value=T.tel||"";$("tmNotiz").value=T.notiz||"";autosFuellen();$("tmFehler").textContent="";anzeigen();
     $("tmZwei").innerHTML=NEU?"":'<button type="button" id="tmErlK">'+(T.erledigt?"Wieder offen":"Abhaken")+'</button><button type="button" class="rot" id="tmWeg">Löschen</button>';
