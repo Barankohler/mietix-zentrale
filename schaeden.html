@@ -615,7 +615,8 @@ function ausVertrag(nr){const v=(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr
   $("nKaution").value=ke>0?String(ke).replace(".",","):"";$("nTel").value=v.telefon||"";nHinweis()}
 $("nAuto").onchange=nHinweis;$("nKaution").oninput=nHinweis;
 $("neuKnopf").onclick=()=>neuOeffnen("");
-$("nSpeichern").onclick=()=>{const name=$("nName").value.trim();if(!name){meldung("Bitte den Namen eintragen");$("nName").focus();return}
+$("nSpeichern").onclick=()=>{if(window.N_SPEI&&Date.now()-window.N_SPEI<2000)return;   /* N2 (05.12.2026): Doppeltipp legt keinen zweiten Fall an */
+  const name=$("nName").value.trim();if(!name){meldung("Bitte den Namen eintragen");$("nName").focus();return}
   const tf=$("nForderung").value.trim(),tk=$("nKaution").value.trim(),fo=tf===""?null:Math.round(zahl(tf)*100)/100,ka=tk===""?null:Math.round(zahl(tk)*100)/100;
   if(tf!==""&&!(fo>=0)){meldung("Schaden: bitte eine Zahl");return}if(tk!==""&&!(ka>=0)){meldung("Kaution: bitte eine Zahl");return}
   const v=N_VERTRAG?(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr===N_VERTRAG):null,an=$("nAuto").value,a=AUTOS.find(x=>x.n===an);
@@ -626,7 +627,7 @@ $("nSpeichern").onclick=()=>{const name=$("nName").value.trim();if(!name){meldun
       status:"Offen",gruppe:"holen",erledigt:false,frist:"",fristDatum:"",schritt:fo==null?"Kostenvoranschlag besorgen":"Schadensabrechnung schreiben und schicken",
       belege:be,telefon:$("nTel").value.trim(),email:v&&v.email||"",anschrift:v&&v.anschrift||"",ordner:"",kv:"",rechnung:"",mahnungen:"",inkasso:"",zusammensetzung:"",hinweis:"",pruefen:"",nr:"",verlauf:[]}),
     name+": Schaden aufgenommen");
-  if(ok){mxZu();setTimeout(()=>{zeigeFall(id);mxAuf("fFall")},120)}};
+  if(ok){window.N_SPEI=Date.now();mxZu();setTimeout(()=>{zeigeFall(id);mxAuf("fFall")},120)}};
 
 zeichne();
 window.addEventListener("mietix-abgleich",()=>{if(!document.querySelector(".mxFenster.auf"))zeichne();else if(OFFEN_ID&&$("fFall").classList.contains("auf"))zeigeFall(OFFEN_ID)});

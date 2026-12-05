@@ -508,7 +508,7 @@ window.dispatchEvent(new Event("mietix-kunden-bereit"));
 const $=id=>document.getElementById(id);
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
 const schreib=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");   /* N7 (05.12.2026): Anführungszeichen in data-pk */
 const de=s=>{if(!s)return"";const d=new Date(s);if(isNaN(d))return String(s).slice(0,10).split("-").reverse().join(".");return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()+(String(s).length>10?" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"")};
 function meldung(t){const m=$("meld");m.textContent=t;m.classList.add("an");clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove("an"),1800)}
 const PK_BER=[["mietixVorgaenge","Mietverträge"],["mietixAnfragen","Buchungen und Anfragen"],["mietixKunden","Kunden"],["mietixAusgaben","Ausgaben (Geld)"],["schadensbelege","Schäden"],["mietixSperren","Sperren (Kalender)"],["mietixZustand","Zustand (Autos)"],["mietixAufgaben","Aufgaben"],["_sonst","Sonstiges"]];
@@ -582,12 +582,14 @@ function zeichne(){
   const z=lies("mietixZustand",[]).filter(x=>x.erledigt).sort((a,b)=>(b.erledigtAm||"")<(a.erledigtAm||"")?-1:1);
   $("nZustand").textContent=z.length;$("nZustand").className=z.length?"":"null";
   $("zustand").innerHTML=z.length?z.map(x=>'<div class="z"><div class="t"><b>'+esc(x.auto)+': '+esc(x.text)+'</b><i>erledigt '+de(x.erledigtAm||x.datum)+'</i></div><button class="hell" data-z="'+esc(x.id)+'">Wiederherstellen</button></div>').join(""):'<div class="leer">Nichts erledigt.</div>';
-  [...$("zustand").querySelectorAll("button[data-z]")].forEach(b=>b.onclick=()=>{const l=lies("mietixZustand",[]),x=l.find(y=>y.id===b.dataset.z);if(x){x.erledigt=false;delete x.erledigtAm;schreib("mietixZustand",l);meldung("Wiederhergestellt.");zeichne()}});
+  [...$("zustand").querySelectorAll("button[data-z]")].forEach(b=>b.onclick=()=>{const l=lies("mietixZustand",[]),x=l.find(y=>y.id===b.dataset.z);if(x){const vE=x.erledigt,vA=x.erledigtAm;x.erledigt=false;delete x.erledigtAm;schreib("mietixZustand",l);zeichne();   /* Fehler 32 (05.12.2026): Fehl-Tipp mit Rückgängig zurücknehmen */
+    const zur=()=>{const l2=lies("mietixZustand",[]),y=l2.find(q=>q.id===x.id);if(y){y.erledigt=vE;if(vA!==undefined)y.erledigtAm=vA;schreib("mietixZustand",l2);zeichne()}};if(window.mxRueckBar)mxRueckBar("Wiederhergestellt.",zur);else meldung("Wiederhergestellt.")}});
   const g0=new Date(Date.now()-60*864e5),grenze=new Date(g0.getTime()-g0.getTimezoneOffset()*6e4).toISOString().slice(0,10);   // Ortszeit (1.11.2026)
   const a=lies("mietixAufgaben",[]).filter(x=>x.erledigt&&!x._weg&&String(x.erledigt)>=grenze).sort((p,q)=>String(q.erledigt).localeCompare(String(p.erledigt)));
   $("nAufgaben").textContent=a.length;$("nAufgaben").className=a.length?"":"null";
   $("aufgaben").innerHTML=a.length?a.map(x=>'<div class="z"><div class="t"><b>'+esc(x.aufgabe)+'</b><i>erledigt '+de(x.erledigt)+'</i></div><button class="hell" data-a="'+esc(x.id)+'">Wiederherstellen</button></div>').join(""):'<div class="leer">Nichts erledigt.</div>';
-  [...$("aufgaben").querySelectorAll("button[data-a]")].forEach(b=>b.onclick=()=>{const l=lies("mietixAufgaben",[]),x=l.find(y=>y.id===b.dataset.a);if(x){delete x.erledigt;x.status="Offen";schreib("mietixAufgaben",l);meldung("Wiederhergestellt.");zeichne()}});
+  [...$("aufgaben").querySelectorAll("button[data-a]")].forEach(b=>b.onclick=()=>{const l=lies("mietixAufgaben",[]),x=l.find(y=>y.id===b.dataset.a);if(x){const vE=x.erledigt,vS=x.status;delete x.erledigt;x.status="Offen";schreib("mietixAufgaben",l);zeichne();   /* Fehler 32 (05.12.2026) */
+    const zur=()=>{const l2=lies("mietixAufgaben",[]),y=l2.find(q=>q.id===x.id);if(y){y.erledigt=vE;if(vS===undefined)delete y.status;else y.status=vS;schreib("mietixAufgaben",l2);zeichne()}};if(window.mxRueckBar)mxRueckBar("Wiederhergestellt.",zur);else meldung("Wiederhergestellt.")}});
 }
 zeichne();
 window.addEventListener("mietix-abgleich",zeichne);

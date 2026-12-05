@@ -875,6 +875,8 @@ window.dispatchEvent(new Event("mietix-kunden-bereit"));
 <script>
 const $=id=>document.getElementById(id);
 const MK=window.mietixKunden,de=MK.de;
+/* N1 (05.12.2026): Anruf-Link mit + und Landesvorwahl, wenn die Nummer mit + oder 00 beginnt (sonst wählt das Handy eine Inlandsnummer) */
+const telLink=t=>{const s=String(t||"").trim().replace(/\(0\)/g,"");if(/^(\+|00)/.test(s)){const n=s.replace(/^(\+|00)/,"").replace(/\D/g,"");return n?"+"+n:""}return MK.ziffern(t)};
 // Umbenannt (11.11.2026, Punkt 11): steht beim Namen im Kundenbuch „mit“, gilt der Name, auf den er verweist. So bleibt der neue Name vorn,
 // egal in welcher Reihenfolge die Einträge vom Abgleich kommen (alte Schreibweisen bleiben unter e.namen und in der Suche)
 {const roh=MK.alle,einsRoh=MK.eins;
@@ -922,7 +924,7 @@ function zeileK(e){const gb=gebBald(e);
   return'<div class="k" data-n="'+esc(e.name)+'"><div class="av" style="background:'+farbe(e.name)+'">'+esc(ini(e.name))+'</div><div class="t"><b><span class="n">'+esc(e.name)+'</span>'
     +(e.warn.length?'<span class="tag ach">ACHTUNG</span>':MK.istStamm(e)?'<span class="tag stamm">STAMM</span>':"")+(gb!==false?'<span class="tag geb">GEBURTSTAG</span>':"")+(e.gesperrt?'<span class="tag grau">GELÖSCHT</span>':"")
     +'</b><i>'+esc(wieOft(e,true))+'</i>'+(e.ort?'<i class="ort">'+esc(e.ort)+'</i>':'')+'</div>'
-    +(e.telefon&&!e.gesperrt?'<div class="ak">'+(MK.ziffern(e.telefon)?'<a class="tel" href="tel:'+esc(MK.ziffern(e.telefon))+'" aria-label="Anrufen">'+SVG_TEL+'</a>':"")+(wa(e.telefon)?'<a class="wa" target="_blank" href="'+wa(e.telefon)+'" aria-label="WhatsApp">'+SVG_WA+'</a>':"")+'</div>':"")+'</div>'}
+    +(e.telefon&&!e.gesperrt?'<div class="ak">'+(MK.ziffern(e.telefon)?'<a class="tel" href="tel:'+esc(telLink(e.telefon))+'" aria-label="Anrufen">'+SVG_TEL+'</a>':"")+(wa(e.telefon)?'<a class="wa" target="_blank" href="'+wa(e.telefon)+'" aria-label="WhatsApp">'+SVG_WA+'</a>':"")+'</div>':"")+'</div>'}
 function zeichne(){ALLE=MK.alle();const l=gefiltert();
   const stamm=ALLE.filter(e=>MK.istStamm(e)).length,mon=heute.slice(0,7),neu=ALLE.filter(e=>e.vertraege.length&&String(e.vertraege[0].von||"").slice(0,7)===mon).length;
   $("kzAlle").textContent=ALLE.length;$("kzStamm").textContent=stamm;$("kzAlleT").textContent=ALLE.length===1?"Kunde":"Kunden";$("kzStammT").textContent=stamm===1?"Stammkunde":"Stammkunden";$("kzNeu").textContent=neu?"+"+neu:"0";$("kzNeuT").textContent="neu im "+MON[+mon.slice(5,7)-1];
@@ -968,7 +970,7 @@ function karte(){const e=MK.eins(AUF,ALLE);if(!e){zu();return}AUF=e.name;const V
   if(e.warn.length)h+='<div class="warnung">Achtung: '+esc(e.warn.join(". "))+'</div>';
   // ohne Telefonnummer grau und nicht antippbar (31.10.2026, Prüfung: tat sonst einfach nichts)
   const aus=' style="opacity:.35;pointer-events:none" aria-disabled="true"';
-  h+='<div class="knoepfe"><a class="gr" target="_blank" href="'+(wa(e.telefon)||"#")+'"'+(wa(e.telefon)?"":aus)+'>'+SVG_WA+'WhatsApp</a><a href="'+(tel?"tel:"+esc(tel):"#")+'"'+(tel?"":aus)+'>'+SVG_TEL+'Anrufen</a></div>';
+  h+='<div class="knoepfe"><a class="gr" target="_blank" href="'+(wa(e.telefon)||"#")+'"'+(wa(e.telefon)?"":aus)+'>'+SVG_WA+'WhatsApp</a><a href="'+(tel?"tel:"+esc(telLink(e.telefon)):"#")+'"'+(tel?"":aus)+'>'+SVG_TEL+'Anrufen</a></div>';
   // Neuer Mietvertrag mit vorgefülltem Kunden: derselbe Link wie bisher (?kunde=), jetzt als roter Knopf (1.11.2026, „Es muss alles verbunden sein“)
   h+='<a class="neuMv" id="kNeuMv" href="'+(window.mxAdr||String)(V+'?kunde='+encodeURIComponent(e.name)+'&von=Kunden').replace(/&/g,"&amp;")+'">Neuer Mietvertrag für '+esc(String(e.name||"").trim().split(/\s+/)[0])+'</a>';
   h+='<a class="neuBu" id="kNeuBu" href="'+V+'?neu=1&amp;name='+encodeURIComponent(e.name)+(e.telefon?'&amp;tel='+encodeURIComponent(e.telefon):"")+'&amp;von=Kunden">Neue Buchung</a>';   // ein Formular für alle Wege (09.11.2026)
