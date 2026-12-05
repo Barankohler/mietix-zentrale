@@ -1171,7 +1171,9 @@ body.snNeu .snAlt.snLaedt{color:var(--rg-t2)}
       const a=z.querySelector("a");if(a)a.onclick=()=>{LK.roh="";LK.q="";LK.w={};merke();const i=host().querySelector("input");if(i)i.value="";kreuz();felderZeigen();o.neu()}};
     const kreuz=()=>{const k=host().querySelector(".lkSuche button");if(k)k.style.display=LK.roh?"":"none"};
     LK.aktiv=()=>!!LK.q||Object.keys(LK.w).some(k=>LK.w[k]);
-    LK.passt=t=>{if(!LK.q)return true;const h=norm(t);return LK.q.split(" ").every(x=>h.includes(x))};
+    /* Fehler 9 (05.12.2026): Umlaute wie in der Kundensuche (Müller = Mueller), Kennzeichen auch ohne Leerzeichen und Bindestrich (WIMX91 = WI-MX 91) */
+    const falt=t=>norm(t).replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    LK.passt=t=>{if(!LK.q)return true;const h=falt(t),hk=h.replace(/[\s-]/g,"");return falt(LK.q).split(" ").every(x=>h.includes(x)||hk.includes(x.replace(/-/g,"")))};
     LK.zeile=t=>{zeileT=t;zeileZeigen()};
     LK.bauen=()=>{const h=host();if(!h)return LK;if(!bau||!h.firstChild){bau=true;h.innerHTML='<div class="lkKopf"><label class="lkSuche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" autocomplete="off" placeholder="'+esc(o.suche||"Suchen")+'" aria-label="Suchen"><button type="button" aria-label="Suche leeren">✕</button></label>'+
         ((o.felder||[]).length?'<div class="lkFelder">'+o.felder.map(f=>'<div class="lkFeld" role="button" tabindex="0" data-lk="'+f.k+'"><span><small>'+esc(f.t)+'</small><b></b></span><em>›</em></div>').join("")+'</div>':"")+'<div class="lkZeile"></div></div>';
@@ -1256,7 +1258,7 @@ body.snNeu .snAlt.snLaedt{color:var(--rg-t2)}
 </div>
 <div class="mxFenster" id="fPlan" role="dialog" aria-label="Tag planen"><div class="mxKopf"><h3>Tag planen</h3><button class="mxZu" type="button" aria-label="Schließen">✕</button></div>
 <div class="plTage" id="plTage"></div>
-<div class="taHin">Antippen, was du an dem Tag angehst. Grüner Haken = im Plan.</div>
+<div class="taHin">Antippen, was Sie an dem Tag angehen. Grüner Haken = im Plan.</div>
 <div class="plL" id="plListe"></div>
 <button type="button" class="tmFertig" id="plFertig">Fertig</button>
 </div>
@@ -1477,7 +1479,7 @@ body.snNeu .snAlt.snLaedt{color:var(--rg-t2)}
     // „bisher“ = begonnen bis heute, ein Mietvertrag ab morgen zählt noch nicht (Prüfung 06.11.2026, Runde 2)
     // Mieten im Monat: die Excel kennt alle (auch die vor der Zentrale), sonst die Mietverträge hier (31.10.2026, Prüfbericht)
     const stM=(((lies("mietixStand",{})||{}).statistik||{}).monate||[]).find(x=>x.m===mon);
-    const mieten=Math.max(alle.filter(x=>String(x.vonD||"").slice(0,7)===mon&&String(x.vonD)<=hi).length,stM?(+stM.mieten||0):0);
+    const mieten=Math.max(alle.filter(x=>x.status!=="storniert"&&!x._weg&&String(x.vonD||"").slice(0,7)===mon&&String(x.vonD)<=hi).length,stM?(+stM.mieten||0):0);
     document.getElementById("gruss").innerHTML=gr+"!"+(mieten?' Im '+MN[h.getMonth()]+' bisher <b>'+mieten+(mieten===1?" Miete":" Mieten")+'</b>.':"");
     // Ausstieg (Liste Punkt 23): ab März 2027 eine kleine Liste, was bis zum 30.06.2027 erledigt sein muss
     const AUS="2027-06-30",ausL=[];
@@ -1833,7 +1835,7 @@ body.snNeu .snAlt.snLaedt{color:var(--rg-t2)}
     const kb=lies("mietixKunden",{}),schon=new Set(t.map(x=>nrm(x.t)));
     Object.keys(kb).forEach(n=>{const k=kb[n]||{};if(k._weg||schon.has(nrm(n)))return;const tel=String(k.telefon||"").replace(/\D/g,"");
       if(nrm(n).includes(q)||(zi.length>=4&&tel.includes(zi)))t.push({uhr:"",t:n,i:k.telefon||"Kunde",k:"Kunde",art:"",href:(window.mxAdr||String)(B+"mietix-zentrale/kunden.html?kunde="+encodeURIComponent(n))})});
-    el.innerHTML=t.length?t.slice(0,8).map(zeile).join(""):'<div class="leer">Nichts gefunden.</div>'}
+    el.innerHTML=t.length?t.slice(0,8).map(zeile).join("")+(t.length>8?'<div class="leer">Dazu '+(t.length-8)+' weitere Treffer. Bitte genauer suchen.</div>':""):'<div class="leer">Nichts gefunden.</div>'}   /* Fehler 34 (05.12.2026): Hinweis auf weitere Treffer */
   document.getElementById("suche").addEventListener("input",suchen);
   document.getElementById("punkt").onclick=()=>document.getElementById("stand").classList.toggle("auf");
   zeichne();setTimeout(()=>document.body.classList.add("geladen"),600);   // Einblenden nur beim Öffnen, nie beim Abgleich (kein Flackern)
@@ -2441,7 +2443,7 @@ let pwSetzen=false,linkFehler="";
 /* ---------- Anzeige: Anmeldung oder Stand ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
 function zeigen(){const el=document.getElementById("abgleich");if(!el)return;
-  if(sitzung&&pwSetzen){el.innerHTML='<div class="abgl"><b>Passwort festlegen</b><div class="abgl-text">Für '+(sitzung.email||"dieses Konto")+'. Damit meldest du dich auf allen Geräten an, auch für die Brücke. Mindestens 8 Zeichen.</div>'+
+  if(sitzung&&pwSetzen){el.innerHTML='<div class="abgl"><b>Passwort festlegen</b><div class="abgl-text">Für '+(sitzung.email||"dieses Konto")+'. Damit melden Sie sich auf allen Geräten an, auch für die Brücke. Mindestens 8 Zeichen.</div>'+
     '<input id="ablNeu" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Neues Passwort (sichtbar, damit kein Tippfehler)">'+
     '<button id="ablSetzen" type="button">Passwort speichern</button><div class="abgl-fehler" id="ablFehler"></div></div>';
     document.getElementById("ablSetzen").onclick=async()=>{const pw=document.getElementById("ablNeu").value,f=document.getElementById("ablFehler");
@@ -2722,7 +2724,7 @@ zeigen();abgleichen();auslagernBald();
     "h2,.karte h2,h2.gruppe,.feldname,.sTitel{text-transform:none!important;letter-spacing:-.2px!important;font-size:17px!important;font-weight:700!important;color:#1C1C1E!important}"+
     (istStart?"":"header{display:block!important;padding-left:16px!important;padding-right:16px!important}header h1,.topbar h1{margin:0!important;padding:0!important}"+
       ".mxTop{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:4px}"+
-      "header h1 .mxTitel,.topbar h1 .mxTitel{font-size:28px;font-weight:800;letter-spacing:-.5px;color:#1C1C1E!important;transition:font-size .15s}"+
+      "header h1 .mxTitel,.topbar h1 .mxTitel{font-size:28px;font-weight:800;letter-spacing:-.5px;color:#1C1C1E!important}"+
       "html.mxKlein header h1 .mxTitel,html.mxKlein .topbar h1 .mxTitel{font-size:18px}html.mxKlein .mxTop{min-height:0;margin-bottom:0}"+
       ".topbar{display:block!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important}.topbar .brand,.topbar .brand-sub{display:none!important}")+
     /* App-Gefühl: nichts markieren, nicht zoomen, kein grauer Tipp-Schatten */
