@@ -489,7 +489,7 @@ function speichern(){if(!pruefe())return;const w=id=>$(id)?Math.round(zahl($(id)
       // W10 (02.12.2026): Kaution = Einbehalt + Zurück (+ mit der Miete verrechnet). Nur eines geändert: das andere rechnet sich mit. Beides von Hand und es passt nicht: roter Hinweis.
       {const kau=Math.round(+kr.kaution||n0(((v.zahlung||{}).kaut||{}).betrag)||0),mi=Math.round(+k.miete||0);
         if(kau>0&&(k.verrechnet||k.teil)){if(ein!==warEin&&zur===warZur){k.betrag=Math.max(0,kau-ein-mi);k.gesamt=ein+mi}
-          else if(zur!==warZur&&ein===warEin&&k.verrechnet){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
+          else if(zur!==warZur&&ein===warEin&&(k.verrechnet||k.teil)){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
           else if(ein!==warEin&&zur!==warZur&&ein+zur+mi!==kau&&window.mxFehler)setTimeout(()=>mxFehler("Kaution "+kau+" € passt nicht: Einbehalt "+ein+" € und Zurück "+zur+" €"+(mi?" und mit der Miete verrechnet "+mi+" €":"")+" ergeben "+(ein+zur+mi)+" €. Bitte prüfen.",9000),300)}}}}
   if(JSON.stringify(v)===vorher){window.mxZu();return}   // nichts geändert
   const m=ichMail();if(m)v.geaendert={wer:m,am:jetzt};
@@ -571,7 +571,9 @@ function storno(id,o){o=o||{};const f=blatt(),a=lies("mietixAnfragen",[]).find(x
       '<div class="stZw"><button type="button" class="gt" id="eStWa">Per WhatsApp senden</button><button type="button" class="rt" id="eStKo">Kopieren</button></div><div class="stUnten"><button type="button" class="mxAe" id="eStR">Rückgängig</button></div>';
     $("eStWa").onclick=()=>window.nkWa(a.nummer,$("eStT").value);
     $("eStKo").onclick=()=>window.nkKopieren($("eStT").value);
-    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){l2[i]=JSON.parse(vorher);if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
+    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){const a0=JSON.parse(vorher),c=l2[i];   /* Fehler 36 (05.12.2026): nur Status, Storno und den Verlaufseintrag zurück, Änderungen dazwischen bleiben */
+      c.status=a0.status;if(a0.storno===undefined)delete c.storno;else c.storno=a0.storno;if(Array.isArray(c.verlauf)){c.verlauf=c.verlauf.filter(q=>q.am!==jetzt);if(!Array.isArray(a0.verlauf)&&!c.verlauf.length)delete c.verlauf}
+      if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
   window.mxAuf("fAendern");if(typeof window.mxEinheit==="function")window.mxEinheit()}
 // Knopf „Ändern“: auch innerhalb einer Zeile, die sonst in die Mappe führt
 function auslesen(e){const k=e.target.closest&&e.target.closest("[data-mxza]");if(!k)return null;e.preventDefault();e.stopPropagation();return k.dataset.mxza}
@@ -805,7 +807,7 @@ const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","Sept
 const monName=m=>MON[+m.slice(5,7)-1]+" "+m.slice(0,4);
 const pad=n=>String(n).padStart(2,"0");
 const heute=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const JETZT=heute().slice(0,7);
+let JETZT=heute().slice(0,7),MON_F=null;   /* C3 (07.12.2026): JETZT wird in zeichne() erneuert */
 const vorMon=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
 
 /* ---------- Jede Miete in Posten ---------- art: miete | verl | kaution;  am leer = noch offen.  Die Rechnung liegt in stil/zahlung_aendern.py (mxZahlung.posten), Geld benutzt dieselbe. */
@@ -816,6 +818,7 @@ function alleMieten(){return lies("mietixVorgaenge",[]).filter(v=>v&&!v._weg&&v.
 
 /* ---------- Seite ---------- */
 function zeichne(){
+  {const j=heute().slice(0,7);if(j!==JETZT){JETZT=j;if(MON_F){MON_F.alle=monName(j);try{LK.bauen()}catch(e){}}}}   /* C3: Seite blieb über den Monatswechsel offen */
   const M=LK.w.mon||JETZT,inMon=d=>String(d||"").slice(0,7)===M;
   const alle=alleMieten();
   const liste=alle.map(x=>{const drin=x.p.filter(y=>y.am&&inMon(y.am)),offen=x.p.filter(y=>!y.am);
@@ -875,7 +878,7 @@ mxZahlung.setup({von:"Monat",nachher:()=>zeichne()});   // Ändern-Fenster: stil
 const MONATE=()=>{const s=new Set();alleMieten().forEach(x=>x.p.forEach(p=>p.am&&s.add(p.am.slice(0,7))));
   return[...s].sort().reverse().map(m=>[m,m.slice(0,4)===JETZT.slice(0,4)?MON[+m.slice(5,7)-1]:monName(m)])};
 const LK=mxListenkopf("lk","monat",{suche:"Name, Auto oder Nummer",felder:[
-  {k:"mon",t:"Monat",alle:monName(JETZT),monate:true,werte:MONATE},
+  MON_F={k:"mon",t:"Monat",alle:monName(JETZT),monate:true,werte:MONATE},
   {k:"auto",t:"Fahrzeug",alle:"Alle",werte:()=>[...new Set(alleMieten().map(x=>x.v.auto).filter(Boolean))].sort().map(a=>[a,a])}],neu:zeichne}).bauen();
 zeichne();
 // Kommt vom Abgleich etwas Neues, neu zeichnen, aber nie ein offenes Ändern-Fenster überschreiben

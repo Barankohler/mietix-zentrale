@@ -531,7 +531,7 @@ function zeigeFall(id){holeEin();const f=FAELLE().find(x=>x.id===id);if(!f)retur
   h+='<div class="block"><b>Belege, antippen ändert</b>'+BELEGE.map(([k,t])=>{const v=(f.belege||{})[k]||"fehlt";return'<div class="beleg"><span>'+esc(t)+'</span><button class="pill '+(BKL[v]||"fehlt")+'" type="button" data-beleg="'+k+'">'+(BWORT[v]||"Fehlt")+'</button></div>'}).join("")+'</div>';
   const vt=f.vertrag?'<p><a class="knopf" style="display:inline-flex;padding:9px 14px" href="https://barankohler.github.io/mietix-vertrag/?nr='+encodeURIComponent(f.vertrag)+'&zeige=mappe">Mietvertrag öffnen ›</a></p>':(f.mvNr?'<p><i>Mietvertrag Nr.:</i> '+esc(f.mvNr)+' (Papier)</p>':'');
   h+='<div class="block"><b>Miete</b><p>'+esc(f.auto||"")+'</p>'+(f.uebergabe?'<p><i>Übergabe:</i> '+esc(de(f.uebergabe))+'</p>':'')+(f.rueckgabe?'<p><i>Rückgabe:</i> '+esc(de(f.rueckgabe))+'</p>':'')+vt+'</div>';
-  const tel=String(f.telefon||"").replace(/[^\d+]/g,""),wa=ziffernWa(f.telefon);
+  const tel=String(f.telefon||"").replace(/\(0\)/g,"").replace(/[^\d+]/g,""),wa=ziffernWa(f.telefon);   /* C1 (07.12.2026) */
   if(tel||f.email||f.anschrift)h+='<div class="block"><b>Kontakt</b>'+(tel?'<div class="knoepfe"><a class="knopf" href="tel:'+esc(tel)+'">Anrufen</a>'+(wa?'<a class="knopf wa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+'</div>':'')+
     (f.email?'<p><i>E-Mail:</i> '+esc(f.email)+'</p>':'')+(f.anschrift?'<p><i>Anschrift:</i> '+esc(f.anschrift)+'</p>':'')+'</div>';
   const u=[["Kostenvoranschlag",f.kv],["Rechnung",f.rechnung],["Mahnungen",f.mahnungen],["Inkasso, Anwalt, Gericht",f.inkasso],["So setzt sich der Betrag zusammen",f.zusammensetzung],["Hinweis",f.hinweis],["Belege im Drive",f.ordner?"Mietix Dokumentation/"+f.ordner:""]].filter(x=>x[1]&&!/^(keine?|noch keins?)$/i.test(String(x[1]).trim()));
@@ -589,7 +589,8 @@ $("aSpeichern").onclick=()=>{const f=FAELLE().find(x=>x.id===A_ID);if(!f||!A_STA
   if(neu.includes("fo")&&n.fo!==""&&!(fo>=0)){meldung("Schaden: bitte eine Zahl");return}if(neu.includes("ka")&&n.ka!==""&&!(ka>=0)){meldung("Kaution: bitte eine Zahl");return}
   // Kaution zählt wie in der Drive-Liste als schon bezahlt: Änderung der Kaution ändert „bezahlt“ um denselben Betrag
   const ok=aendern(A_ID,x=>{if(neu.includes("fo"))x.forderung=fo;
-    if(neu.includes("ka")){const altK=x.einbehalten!=null&&x.einbehalten!==""?+x.einbehalten:0;x.einbehalten=ka;x.bezahlt=Math.max(0,Math.round(((+x.bezahlt||0)-altK+(ka||0))*100)/100)}
+    if(neu.includes("ka")){const altK=x.einbehalten!=null&&x.einbehalten!==""?+x.einbehalten:0;x.einbehalten=ka;x.einbehaltenAuto=false;   /* K1: von Hand, wird nie mehr nachgezogen */
+      x.bezahlt=Math.max(0,Math.round(((+x.bezahlt||0)-altK+(ka||0))*100)/100)}
     if(neu.includes("worum"))x.worum=n.worum;if(neu.includes("frist")){x.frist=n.frist;x.fristDatum=fristD({frist:n.frist})}if(neu.includes("schritt"))x.schritt=n.schritt;if(neu.includes("gr"))x.gruppe=A_GR},f.name+": geändert");
   if(ok){zeigeFall(A_ID);mxAuf("fFall")}};
 
@@ -598,11 +599,16 @@ const autoWahl=()=>'<option value="">Auto wählen</option>'+AUTOS.map(a=>'<optio
 let N_VERTRAG="";
 function nHinweis(){const v=N_VERTRAG?(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr===N_VERTRAG):null,a=AUTOS.find(x=>x.n===$("nAuto").value),sb=v&&v.schaden?zahl(v.schaden.sb):NaN;
   $("nHinweis").textContent=[sb>0?"Laut Mietvertrag Selbstbeteiligung höchstens "+EUR(sb)+".":"",a&&a.kaution&&!$("nKaution").value?"Übliche Kaution bei dem Auto: "+EUR(a.kaution)+". Nur eintragen, wenn sie wirklich behalten wurde.":""].filter(Boolean).join(" ")}
-function neuOeffnen(nr){N_VERTRAG="";["nName","nRueck","nWorum","nForderung","nKaution","nTel"].forEach(i=>$(i).value="");$("nAuto").innerHTML=autoWahl();
+function neuOeffnen(nr){N_VERTRAG="";N_KE="";["nName","nRueck","nWorum","nForderung","nKaution","nTel"].forEach(i=>$(i).value="");$("nAuto").innerHTML=autoWahl();
   const alle=FAELLE(),neu=neueAusVertraegen(alle);
   $("nVertraege").innerHTML=neu.length?'<label class="f">Aus einem Mietvertrag übernehmen</label><div class="chips">'+neu.slice(0,8).map(v=>'<button class="chip'+(v.nr===nr?" an":"")+'" type="button" data-v="'+esc(v.nr)+'">'+esc((v.name||"ohne Namen")+", "+(v.auto||""))+'</button>').join("")+'</div>':"";
   $("nVertraege").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{$("nVertraege").querySelectorAll(".chip").forEach(c=>c.classList.toggle("an",c===b));ausVertrag(b.dataset.v)});
   if(nr)ausVertrag(nr);nHinweis();mxAuf("fNeu")}
+/* K1 (10.12.2026): „Kaution behalten“ aus dem Mietvertrag nach der Regel vom 02.12.2026 (Abrechnung: nur der Einbehalt, nicht bei „Kaution reichte nicht“;
+   ohne Abrechnung die erhaltene Geld-Kaution). Als eigene Funktion, damit ein Fall den Wert nachzieht, wenn die Kaution erst später abgerechnet wird */
+function kautVomVertrag(v){if(!v)return NaN;const kr=v.kautionRueck||{},k=(v.zahlung||{}).kaut||{},geld=!/fahrzeug/i.test(String(v.kautionArt||k.art||""));
+  return v.kautionRueck?(!kr.teil&&zahl(kr.einbehalt)>0?zahl(kr.einbehalt):NaN):(geld&&k.am&&zahl(k.betrag)>0?zahl(k.betrag):NaN)}
+let N_KE="";   /* K1: vorbelegter Wert, so erkennt Speichern, ob die Kaution von Hand geändert wurde */
 function ausVertrag(nr){const v=(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr===nr);if(!v)return;N_VERTRAG=nr;const s=v.schaden||{};
   $("nName").value=v.name||"";const a=AUTOS.find(x=>x.n===v.auto||x.anzeige===v.auto);$("nAuto").value=a?a.n:"";
   $("nRueck").value=String((v.rueck&&v.rueck.datum)||v.bisD||"").slice(0,10);$("nWorum").value=[s.art,s.besch,s.ortFz].filter(Boolean).join(", ");
@@ -611,8 +617,8 @@ function ausVertrag(nr){const v=(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr
   // Kaution nur, wenn sie als Geld belegt ist: bei der Rückgabe behalten, sonst erhalten (mit Datum) und keine Fahrzeug-Kaution
   const kr=v.kautionRueck||{},k=(v.zahlung||{}).kaut||{},geld=!/fahrzeug/i.test(String(v.kautionArt||k.art||""));
   // 02.12.2026 Prüfer-Fund: gibt es eine Kautionsabrechnung, zählt nur der Einbehalt (0 = zurückgezahlt, Feld bleibt leer); der erhaltene Betrag nur ohne Abrechnung
-  const ke=v.kautionRueck?(!kr.teil&&zahl(kr.einbehalt)>0?zahl(kr.einbehalt):NaN):(geld&&k.am&&zahl(k.betrag)>0?zahl(k.betrag):NaN);
-  $("nKaution").value=ke>0?String(ke).replace(".",","):"";$("nTel").value=v.telefon||"";nHinweis()}
+  const ke=kautVomVertrag(v);
+  $("nKaution").value=N_KE=ke>0?String(ke).replace(".",","):"";$("nTel").value=v.telefon||"";nHinweis()}
 $("nAuto").onchange=nHinweis;$("nKaution").oninput=nHinweis;
 $("neuKnopf").onclick=()=>neuOeffnen("");
 $("nSpeichern").onclick=()=>{if(window.N_SPEI&&Date.now()-window.N_SPEI<2000)return;   /* N2 (05.12.2026): Doppeltipp legt keinen zweiten Fall an */
@@ -623,14 +629,25 @@ $("nSpeichern").onclick=()=>{if(window.N_SPEI&&Date.now()-window.N_SPEI<2000)ret
   const id="ks-"+Date.now().toString(36),be={mietvertrag:v?"da":"fehlt",uebergabe:v&&v.ueb?"da":"fehlt",rueckgabe:v&&v.rueck?"da":"fehlt",anerkannt:v&&v.schaden&&v.schaden.anerkannt?"da":"fehlt",kv:"fehlt",rechnung:"fehlt",fotosVorher:"fehlt",fotosNachher:"fehlt"};
   const ok=aendern(id,x=>Object.assign(x,{id,name,kunde:v?v.name:"",vertrag:v?v.nr:"",mvNr:"",auto:a?(a.anzeige||a.n)+(v&&v.kz?" ("+v.kz+")":""):"",autoName:a?(a.anzeige||a.n):"",kz:v&&v.kz||"",
       uebergabe:v?String(v.vonD||"")+(v.vonU?"T"+v.vonU:""):"",rueckgabe:$("nRueck").value||"",datum:$("nRueck").value||HEUTE(),worum:$("nWorum").value.trim(),
-      forderung:fo,bezahlt:ka||0,einbehalten:ka,kautionArt:v&&v.zahlung&&v.zahlung.kaut?String(v.zahlung.kaut.art||""):"",kautionAuto:a?a.kaution:null,zahlungen:[],
+      forderung:fo,bezahlt:ka||0,einbehalten:ka,einbehaltenAuto:!!v&&tk===N_KE,kautionArt:v&&v.zahlung&&v.zahlung.kaut?String(v.zahlung.kaut.art||""):"",kautionAuto:a?a.kaution:null,zahlungen:[],
       status:"Offen",gruppe:"holen",erledigt:false,frist:"",fristDatum:"",schritt:fo==null?"Kostenvoranschlag besorgen":"Schadensabrechnung schreiben und schicken",
       belege:be,telefon:$("nTel").value.trim(),email:v&&v.email||"",anschrift:v&&v.anschrift||"",ordner:"",kv:"",rechnung:"",mahnungen:"",inkasso:"",zusammensetzung:"",hinweis:"",pruefen:"",nr:"",verlauf:[]}),
     name+": Schaden aufgenommen");
   if(ok){window.N_SPEI=Date.now();mxZu();setTimeout(()=>{zeigeFall(id);mxAuf("fFall")},120)}};
 
+/* K1 (10.12.2026): Fälle mit Mietvertrag ziehen „Kaution behalten“ nach, solange der Wert nicht von Hand geändert wurde. „bezahlt“ ändert sich um denselben
+   Betrag wie bei „Ändern“. Erledigte Fälle bleiben, wie sie sind. Fälle von vor dem 10.12.2026 nur, wenn das Feld leer ist oder genau die erhaltene Kaution
+   enthält (so wurde früher vorbelegt) und der Mietvertrag die Kaution inzwischen abgerechnet hat */
+function kautNachziehen(){const vs=lies("mietixVorgaenge",[])||[];
+  FAELLE().forEach(f=>{if(!f.vertrag||f.erledigt||f.einbehaltenAuto===false)return;const v=vs.find(x=>x&&x.nr===f.vertrag&&!x._weg);if(!v)return;
+    const alt=f.einbehalten!=null&&f.einbehalten!==""?+f.einbehalten:null;
+    if(f.einbehaltenAuto!==true){const kb=zahl(((v.zahlung||{}).kaut||{}).betrag);if(!v.kautionRueck||(alt!=null&&!(kb>0&&alt===kb)))return}   /* Prüfer Fund 3: alte Fälle nur nach der Abrechnung */
+    const ke=kautVomVertrag(v),neu=ke>0?Math.round(ke*100)/100:null;if(neu===alt)return;
+    fallSchreiben(f.id,x=>{const a=x.einbehalten!=null&&x.einbehalten!==""?+x.einbehalten:0;x.einbehalten=neu;x.einbehaltenAuto=true;
+      x.bezahlt=Math.max(0,Math.round(((+x.bezahlt||0)-a+(neu||0))*100)/100)},(f.name||"Fall")+": Kaution aus dem Mietvertrag "+(neu!=null?EUR(neu)+" behalten":"nicht mehr behalten"))})}
+kautNachziehen();
 zeichne();
-window.addEventListener("mietix-abgleich",()=>{if(!document.querySelector(".mxFenster.auf"))zeichne();else if(OFFEN_ID&&$("fFall").classList.contains("auf"))zeigeFall(OFFEN_ID)});
+window.addEventListener("mietix-abgleich",()=>{kautNachziehen();if(!document.querySelector(".mxFenster.auf"))zeichne();else if(OFFEN_ID&&$("fFall").classList.contains("auf"))zeigeFall(OFFEN_ID)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.querySelector(".mxFenster.auf"))zeichne()});
 // Direkt einen Fall öffnen: schaeden.html?fall=<Kennung> oder ?kunde=<Name> (erst wenn die Fenster-Bausteine am Seitenende geladen sind)
 document.addEventListener("DOMContentLoaded",()=>{const p=new URLSearchParams(location.search),id=p.get("fall"),k=p.get("kunde");let f=null;

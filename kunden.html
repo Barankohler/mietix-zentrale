@@ -526,7 +526,7 @@ function speichern(){if(!pruefe())return;const w=id=>$(id)?Math.round(zahl($(id)
       // W10 (02.12.2026): Kaution = Einbehalt + Zurück (+ mit der Miete verrechnet). Nur eines geändert: das andere rechnet sich mit. Beides von Hand und es passt nicht: roter Hinweis.
       {const kau=Math.round(+kr.kaution||n0(((v.zahlung||{}).kaut||{}).betrag)||0),mi=Math.round(+k.miete||0);
         if(kau>0&&(k.verrechnet||k.teil)){if(ein!==warEin&&zur===warZur){k.betrag=Math.max(0,kau-ein-mi);k.gesamt=ein+mi}
-          else if(zur!==warZur&&ein===warEin&&k.verrechnet){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
+          else if(zur!==warZur&&ein===warEin&&(k.verrechnet||k.teil)){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
           else if(ein!==warEin&&zur!==warZur&&ein+zur+mi!==kau&&window.mxFehler)setTimeout(()=>mxFehler("Kaution "+kau+" € passt nicht: Einbehalt "+ein+" € und Zurück "+zur+" €"+(mi?" und mit der Miete verrechnet "+mi+" €":"")+" ergeben "+(ein+zur+mi)+" €. Bitte prüfen.",9000),300)}}}}
   if(JSON.stringify(v)===vorher){window.mxZu();return}   // nichts geändert
   const m=ichMail();if(m)v.geaendert={wer:m,am:jetzt};
@@ -608,7 +608,9 @@ function storno(id,o){o=o||{};const f=blatt(),a=lies("mietixAnfragen",[]).find(x
       '<div class="stZw"><button type="button" class="gt" id="eStWa">Per WhatsApp senden</button><button type="button" class="rt" id="eStKo">Kopieren</button></div><div class="stUnten"><button type="button" class="mxAe" id="eStR">Rückgängig</button></div>';
     $("eStWa").onclick=()=>window.nkWa(a.nummer,$("eStT").value);
     $("eStKo").onclick=()=>window.nkKopieren($("eStT").value);
-    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){l2[i]=JSON.parse(vorher);if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
+    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){const a0=JSON.parse(vorher),c=l2[i];   /* Fehler 36 (05.12.2026): nur Status, Storno und den Verlaufseintrag zurück, Änderungen dazwischen bleiben */
+      c.status=a0.status;if(a0.storno===undefined)delete c.storno;else c.storno=a0.storno;if(Array.isArray(c.verlauf)){c.verlauf=c.verlauf.filter(q=>q.am!==jetzt);if(!Array.isArray(a0.verlauf)&&!c.verlauf.length)delete c.verlauf}
+      if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
   window.mxAuf("fAendern");if(typeof window.mxEinheit==="function")window.mxEinheit()}
 // Knopf „Ändern“: auch innerhalb einer Zeile, die sonst in die Mappe führt
 function auslesen(e){const k=e.target.closest&&e.target.closest("[data-mxza]");if(!k)return null;e.preventDefault();e.stopPropagation();return k.dataset.mxza}

@@ -473,7 +473,7 @@ document.querySelectorAll(".aend").forEach(a=>a.onclick=ev=>{ev.preventDefault()
   ta.after(kn);el.querySelector("pre").after(ta);ta.after(kn);
   const fertig=()=>{try{localStorage.removeItem(TK)}catch(e){}ta.remove();kn.remove();el.querySelector("pre").style.display="";el.querySelector(".k").style.display="";a.style.display="";zeige(el)};
   kn.children[0].onclick=()=>{speichereEigene(k,ta.value.trim()===BASIS[k].trim()?null:ta.value);fertig();meldung("Gespeichert, auf allen Geräten")};
-  kn.children[1].onclick=()=>{if(!confirm("Euren ursprünglichen Text wiederherstellen?"))return;speichereEigene(k,null);fertig();meldung("Original wiederhergestellt")};
+  kn.children[1].onclick=()=>{if(!confirm("Ihren ursprünglichen Text wiederherstellen?"))return;speichereEigene(k,null);fertig();meldung("Original wiederhergestellt")};
   // Abbrechen fragt, wenn sich der Text geändert hat (10.11.2026, Prüfung: verwarf ohne Rückfrage)
   const start=eigene()[k]||BASIS[k];
   kn.children[2].onclick=()=>{if(ta.value!==start&&!confirm("Änderung am Text verwerfen?\n\nDas Getippte geht verloren."))return;fertig()}});

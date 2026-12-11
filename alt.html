@@ -738,7 +738,7 @@ function speichern(){if(!pruefe())return;const w=id=>$(id)?Math.round(zahl($(id)
       // W10 (02.12.2026): Kaution = Einbehalt + Zurück (+ mit der Miete verrechnet). Nur eines geändert: das andere rechnet sich mit. Beides von Hand und es passt nicht: roter Hinweis.
       {const kau=Math.round(+kr.kaution||n0(((v.zahlung||{}).kaut||{}).betrag)||0),mi=Math.round(+k.miete||0);
         if(kau>0&&(k.verrechnet||k.teil)){if(ein!==warEin&&zur===warZur){k.betrag=Math.max(0,kau-ein-mi);k.gesamt=ein+mi}
-          else if(zur!==warZur&&ein===warEin&&k.verrechnet){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
+          else if(zur!==warZur&&ein===warEin&&(k.verrechnet||k.teil)){k.einbehalt=Math.max(0,kau-zur-mi);k.gesamt=k.einbehalt+mi}
           else if(ein!==warEin&&zur!==warZur&&ein+zur+mi!==kau&&window.mxFehler)setTimeout(()=>mxFehler("Kaution "+kau+" € passt nicht: Einbehalt "+ein+" € und Zurück "+zur+" €"+(mi?" und mit der Miete verrechnet "+mi+" €":"")+" ergeben "+(ein+zur+mi)+" €. Bitte prüfen.",9000),300)}}}}
   if(JSON.stringify(v)===vorher){window.mxZu();return}   // nichts geändert
   const m=ichMail();if(m)v.geaendert={wer:m,am:jetzt};
@@ -820,7 +820,9 @@ function storno(id,o){o=o||{};const f=blatt(),a=lies("mietixAnfragen",[]).find(x
       '<div class="stZw"><button type="button" class="gt" id="eStWa">Per WhatsApp senden</button><button type="button" class="rt" id="eStKo">Kopieren</button></div><div class="stUnten"><button type="button" class="mxAe" id="eStR">Rückgängig</button></div>';
     $("eStWa").onclick=()=>window.nkWa(a.nummer,$("eStT").value);
     $("eStKo").onclick=()=>window.nkKopieren($("eStT").value);
-    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){l2[i]=JSON.parse(vorher);if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
+    $("eStR").onclick=()=>{const l2=lies("mietixAnfragen",[]),i=l2.findIndex(x=>x&&x.id===id);if(i>=0){const a0=JSON.parse(vorher),c=l2[i];   /* Fehler 36 (05.12.2026): nur Status, Storno und den Verlaufseintrag zurück, Änderungen dazwischen bleiben */
+      c.status=a0.status;if(a0.storno===undefined)delete c.storno;else c.storno=a0.storno;if(Array.isArray(c.verlauf)){c.verlauf=c.verlauf.filter(q=>q.am!==jetzt);if(!Array.isArray(a0.verlauf)&&!c.verlauf.length)delete c.verlauf}
+      if(!schreib("mietixAnfragen",l2))return;einKnopf()}window.mxZu();NACHHER();if(o.fertig)o.fertig()}};
   window.mxAuf("fAendern");if(typeof window.mxEinheit==="function")window.mxEinheit()}
 // Knopf „Ändern“: auch innerhalb einer Zeile, die sonst in die Mappe führt
 function auslesen(e){const k=e.target.closest&&e.target.closest("[data-mxza]");if(!k)return null;e.preventDefault();e.stopPropagation();return k.dataset.mxza}
@@ -1164,7 +1166,7 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
       alle.filter(x=>!x._weg&&x.status!=="zurück"&&x.status!=="storniert"&&x.auto&&x.vonD&&x.bisD).forEach(x=>bl.push({a:x.auto,v:x.vonD+"T"+(x.vonU||"10:00"),b:x.bisD+"T"+(x.bisU||"10:00"),w:x.name}));
       anf.filter(a=>!a._weg&&a.status==="gebucht"&&a.auto&&a.von&&a.bis&&!a.vertrag&&!alle.some(x=>nG(x.name)===nG(a.name)&&x.auto===a.auto&&ue(a.von,a.bis,x.vonD,x.bisD)))
         .forEach(a=>bl.push({a:a.auto,v:a.von+"T"+(a.vonU||"10:00"),b:a.bis+"T"+(a.bisU||"10:00"),w:a.name||"Buchung"}));
-      lies("mietixSperren",[]).forEach(s=>{if(s.auto&&s.von&&s.bis&&!s._weg)bl.push({a:s.auto,v:s.von+"T00:00",b:s.bis+"T00:00",w:"selbst gesperrt bis "+s.bis.split("-").reverse().join(".").slice(0,6)+(s.grund?": "+s.grund:"")})});
+      lies("mietixSperren",[]).forEach(s=>{if(s.auto&&s.von&&s.bis&&!s._weg)bl.push({a:s.auto,v:s.von+"T00:00",b:s.bis+"T00:00",w:"selbst gesperrt bis "+((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(s.von,s.bis).split("-").reverse().join(".").slice(0,6)+(s.grund?": "+s.grund:"")})});
       const schon={},dop=[],kurzT=d=>WT[new Date(d+"T12:00").getDay()]+" "+de(d);
       bl.forEach((x,i)=>bl.forEach((y,j)=>{if(j<=i||nG(x.a)!==nG(y.a)||!ue(x.v,x.b,y.v,y.b))return;const ab=x.v>y.v?x.v:y.v;if(x.b<hi&&y.b<hi)return;
         const key=x.a+x.w+y.w;if(schon[key])return;schon[key]=1;const d=ab.slice(0,10);
@@ -1321,7 +1323,7 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
       // Erinnerung an die Abholung morgen
       if(v.vonD===mo&&!v.ueb&&!schonFuer(v.erinnert,plusT(v.vonD,-1)))L.push({g:"Abholung morgen",t:v.name,i:v.auto+", morgen ("+WT[new Date(mo+"T12:00").getDay()]+" "+de(mo)+")"+(v.vonU?" "+v.vonU+" Uhr":""),tel:v.telefon,mark:{nr:v.nr,feld:"erinnert"},
         text:"Kurze Erinnerung an Ihre Abholung morgen, "+tagLang(v.vonD)+(v.vonU?" um "+v.vonU+" Uhr":"")+", bei Mietix in der Peter-Sander-Straße 43 B, 55252 Mainz-Kastel.\n\nBitte mitbringen:\n- Personalausweis\n- Führerschein"+
-          (waKaution(v)>0?"\n- Kaution "+eur2(waKaution(v))+" €":"")+((z.rest||{}).am||!(zahl((z.rest||{}).betrag)>0)?"":"\n- Restbetrag "+eur2(zahl((z.rest||{}).betrag))+" €")});
+          (waKaution(v)>0?"\n- Kaution "+eur2(waKaution(v))+" €":"")+((z.rest||{}).am||!(Math.round(offenB(v))>0)?"":"\n- Restbetrag "+eur2(Math.round(offenB(v)))+" €")});   /* A2 (07.12.2026): wie die Erinnerung im Mietvertrag (offenBetrag, Z.3487: gerundet, sonst „Restbetrag 0 €“ bei Cent-Rest), Teilzahlung und offene Anzahlung zählen */
       // Verlängerung immer bereit (10.11.2026, Baran): auf der Seite WhatsApp bei jeder laufenden Miete, falls der Kunde früher fragt; nur wenn das Auto am Tag nach der Rückgabe frei ist
       if(v.ueb&&v.status!=="zurück"&&v.bisD>hi){const nt=plusT(v.bisD,1);if(freiAm(v,nt)){const c2=preis(v.auto),tp=c2?verlTag(c2,v):0,vs=tp?Math.min(Math.round(tp)-10,Math.max(9,Math.round(tp*0.85/10)*10-1)):0;
         L.push({g:"Verlängerung anbieten",immer:true,nurSeite:true,gesendet:!!v.verlFrueh,t:v.name,i:v.auto+", Rückgabe "+de(v.bisD)+", am "+de(nt)+" noch frei"+(v.verlFrueh?", gesendet am "+de(v.verlFrueh):""),tel:v.telefon,mark:{nr:v.nr,feld:"verlFrueh"},
@@ -1419,14 +1421,14 @@ window.mxZahlung={storno,anfragePosten,geh,oeffne,verlInRest,posten,gespeichert,
       if(v<(ueber?"9999-12-31":xb)&&b>ZT(x.vonD,x.vonU))L.push({bis:x.bisD,bisU:x.bisU||"10:00",ueber,name:x.name||""})});
     lies("mietixAnfragen",[]).forEach(a=>{if(a._weg||a.status!=="gebucht"||!gl(a.auto)||!a.von||!a.bis||(a.vertrag&&V.some(x=>x.nr===a.vertrag))||V.some(x=>nG2(x.name)===nG2(a.name)&&gl(x.auto)&&x.vonD&&x.bisD&&x.vonD<a.bis&&x.bisD>a.von))return;
       if(v<ZT(a.bis,a.bisU||(a.angebot&&a.angebot.bisU))&&b>ZT(a.von,a.vonU||(a.angebot&&a.angebot.vonU)))L.push({bis:a.bis,bisU:a.bisU||(a.angebot&&a.angebot.bisU)||"10:00"})});
-    lies("mietixSperren",[]).forEach(z=>{if(!z._weg&&gl(z.auto)&&z.von&&z.bis&&v<z.bis+"T00:00"&&b>z.von+"T00:00")L.push({bis:z.bis,sperre:true,grund:z.grund||""})});
+    lies("mietixSperren",[]).forEach(z=>{if(!z._weg&&gl(z.auto)&&z.von&&z.bis&&v<z.bis+"T00:00"&&b>z.von+"T00:00")L.push({von:z.von,bis:z.bis,sperre:true,grund:z.grund||""})});
     return L}
   function belegt(auto,von,bis){return belegtListe(auto,von,bis).length>0}
   // Warum nicht frei: überfällig, selbst gesperrt (05.11.2026) oder belegt mit „wieder frei“
   function wegText(auto,von,bis){const L=belegtListe(auto,von,bis),u=L.find(x=>x.ueber),kz=x=>WT[new Date(x+"T12:00").getDay()]+" "+de(x);
     if(u)return "seit "+kz(u.bis)+" überfällig, noch nicht zurück";
     const m=L.map(x=>x.bis).sort().pop()||"",s=L.find(x=>x.sperre&&x.bis===m),mu=(L.filter(x=>x.bis===m&&x.bisU).map(x=>x.bisU).sort().pop())||"";
-    return s?"selbst gesperrt bis "+s.bis.split("-").reverse().join(".").slice(0,6)+(s.grund?": "+s.grund:""):"belegt"+(m?", wieder frei "+kz(m)+(mu?" "+uhrT(mu):""):"")}
+    return s?"selbst gesperrt bis "+((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(s.von,s.bis).split("-").reverse().join(".").slice(0,6)+(s.grund?": "+s.grund:""):"belegt"+(m?", wieder frei "+kz(m)+(mu?" "+uhrT(mu):""):"")}
   const istUeber=(auto,von,bis)=>belegtListe(auto,von,bis).some(x=>x.ueber);
   // Nur überfällig, sonst frei: ohne Rückfrage wählbar, Hinweis bleibt, zählt nicht als frei (Baran 08.11.2026)
   const nurUeber=(auto,von,bis)=>{const L=belegtListe(auto,von,bis);return L.length>0&&L.every(x=>x.ueber)};
