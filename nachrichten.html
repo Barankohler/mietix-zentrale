@@ -658,7 +658,7 @@ const HANDVOLL=5;   // mehr Löschungen auf einmal gehen nur nach Rückfrage hoc
 const MEHRZAHL={mietixVorgaenge:"Mietverträge",mietixAnfragen:"Anfragen",mietixKunden:"Kunden",mietixFahrzeuge:"Fahrzeuge",mietixAusgaben:"Ausgaben",mietixSperren:"Sperren",mietixAufgaben:"Aufgaben",mietixZustand:"Zustände",mietixAutos:"Autos",mietixStand:"Entwürfe",mietixPapierkorb:"Papierkorb"};
 // Inhalt unabhängig von der Reihenfolge der Felder (die Datenbank sortiert Felder um)
 const ordne=x=>istBild(x)?marke(x):Array.isArray(x)?x.map(ordne):x&&typeof x==="object"?Object.keys(x).sort().reduce((o,n)=>{o[n]=ordne(x[n]);return o},{}):x;
-const fp=x=>hash(JSON.stringify(ordne(x))===undefined?"":JSON.stringify(ordne(x)));
+const fp=x=>{const s=JSON.stringify(ordne(x));return hash(s===undefined?"":s)};   /* Stufe 2 (15.12.2026): gleicher Fingerabdruck wie vorher, aber nur noch einmal sortiert und in Text gewandelt statt zweimal */
 // Fingerabdruck stimmt mit der Grundlage überein (neue Form oder die Form vor dem 30.10.2026)
 const ordneRoh=x=>Array.isArray(x)?x.map(ordneRoh):x&&typeof x==="object"?Object.keys(x).sort().reduce((o,n)=>{o[n]=ordneRoh(x[n]);return o},{}):x;
 const gleichBasis=(x,b)=>b!==undefined&&(fp(x)===b||hash(JSON.stringify(x))===b||hash(JSON.stringify(ordneRoh(x)))===b);
